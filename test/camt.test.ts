@@ -161,7 +161,7 @@ describe("parseCamt053", () => {
 })
 
 // Sanity check against the real exports, when they are present locally.
-const dir = join(__dirname, "..", "CAMT.053")
+const dir = join(__dirname, "..", "import-data", "CAMT.053")
 describe.runIf(existsSync(dir))("real statements", () => {
 	it("parses every file with unique ids and sensible fields", () => {
 		const all = readdirSync(dir)

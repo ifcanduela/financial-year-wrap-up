@@ -2,17 +2,29 @@ import type { ParsedTx } from "./camt"
 import { db, TRANSFER_CATEGORY, type Rule, type Transaction } from "./db"
 import { money } from "./stats"
 
-export function ruleMatches(rule: Rule, tx: ParsedTx): boolean {
+/**
+ * Rules see through PayPal: a matched debit also answers to the merchant's name
+ * (counterparty) and the item bought (description), so "GitHub" catches GitHub via PayPal.
+ */
+export function ruleMatches(rule: Rule, tx: ParsedTx & Pick<Transaction, "paypal">): boolean {
 	if (rule.direction === "in" && tx.amount < 0) return false
 	if (rule.direction === "out" && tx.amount > 0) return false
 	if (rule.amount != null && Math.abs(tx.amount) !== rule.amount) return false
 	const p = rule.pattern.trim().toLowerCase()
 	if (!p) return rule.amount != null
+	const pp = tx.paypal
 	const fields = {
-		counterparty: [tx.counterparty],
-		description: [tx.description],
+		counterparty: [tx.counterparty, pp?.name ?? ""],
+		description: [tx.description, pp?.itemTitle ?? ""],
 		iban: [tx.counterpartyIban],
-		any: [tx.counterparty, tx.description, tx.counterpartyIban, tx.raw],
+		any: [
+			tx.counterparty,
+			tx.description,
+			tx.counterpartyIban,
+			tx.raw,
+			pp?.name ?? "",
+			pp?.itemTitle ?? "",
+		],
 	}[rule.field]
 	return fields.some((f) => f.toLowerCase().includes(p))
 }

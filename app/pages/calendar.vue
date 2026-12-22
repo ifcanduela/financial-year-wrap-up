@@ -104,7 +104,7 @@
 			<div class="tip-date">{{ longDate(hover) }}</div>
 			<div class="tip-total">{{ money(days.get(hover)?.total ?? 0) }}</div>
 			<div v-for="t in days.get(hover)?.txs.slice(0, 4)" :key="t.id" class="tip-row">
-				<span>{{ t.counterparty }}</span><span class="num">{{ money(-t.amount) }}</span>
+				<span>{{ payee(t) }}</span><span class="num">{{ money(-t.amount) }}</span>
 			</div>
 			<div v-if="(days.get(hover)?.txs.length ?? 0) > 4" class="muted small">
 				+{{ days.get(hover)!.txs.length - 4 }} more
@@ -123,7 +123,7 @@
 					<tbody>
 						<tr v-for="t in selectedDay.txs" :key="t.id">
 							<td class="wide">
-								<div>{{ t.counterparty }}</div>
+								<div>{{ payee(t) }}</div>
 								<div class="muted small">
 									{{ catName(t.category) }}<template v-if="t.time"> · {{ t.time }}</template>
 								</div>
@@ -273,7 +273,7 @@
 		id ? (categories.value.get(id)?.name ?? id) : "Not categorized"
 
 	function summary(d: DaySpending) {
-		const names = [...new Set(d.txs.map((t) => t.counterparty))]
+		const names = [...new Set(d.txs.map(payee))]
 		return names.slice(0, 2).join(", ") + (names.length > 2 ? ` +${names.length - 2}` : "")
 	}
 

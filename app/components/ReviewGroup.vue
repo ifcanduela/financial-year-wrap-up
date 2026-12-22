@@ -19,7 +19,13 @@
 					<tr v-for="t in group.txs" :key="t.id">
 						<td class="muted">{{ t.date }}</td>
 						<td class="num" :class="{ pos: t.amount > 0 }">{{ money(t.amount) }}</td>
-						<td class="wide desc">{{ t.description }}</td>
+						<td class="wide desc">
+							{{
+								t.paypal
+									? `via PayPal${t.paypal.itemTitle ? ` · ${t.paypal.itemTitle}` : ""}`
+									: t.description
+							}}
+						</td>
 					</tr>
 				</tbody>
 			</table>

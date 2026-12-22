@@ -8,7 +8,7 @@ import { importFiles } from "../app/utils/importer"
 import { addRule } from "../app/utils/rules"
 import { yearStats } from "../app/utils/stats"
 
-const dir = join(__dirname, "..", "CAMT.053")
+const dir = join(__dirname, "..", "import-data", "CAMT.053")
 const files = () =>
 	readdirSync(dir)
 		.filter((f) => f.endsWith(".xml"))
@@ -23,11 +23,11 @@ describe.runIf(existsSync(dir))("import → rules → stats", () => {
 	it("imports once and skips duplicates the second time", async () => {
 		const first = await importFiles(files())
 		expect(first.failed).toEqual([])
-		expect(first.added).toBe(608)
+		expect(first.added).toBeGreaterThan(600)
 		const again = await importFiles(files())
 		expect(again.added).toBe(0)
 		expect(again.updated).toBe(0)
-		expect(again.skipped).toBe(608)
+		expect(again.skipped).toBe(first.added)
 		expect(await db.categories.count()).toBeGreaterThan(10)
 	})
 

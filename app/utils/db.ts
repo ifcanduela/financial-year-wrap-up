@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie"
 import type { ParsedBalance, ParsedTx } from "./camt"
+import type { PaypalInfo, PaypalPayment } from "./paypal"
 
 /** income and expense count towards totals; transfer is ignored (own-account moves, savings). */
 export type CategoryKind = "income" | "expense" | "transfer"
@@ -23,6 +24,8 @@ export interface Transaction extends ParsedTx {
 	/** Tags added by matching rules; recomputed whenever rules change. */
 	ruleTags: string[]
 	note?: string
+	/** Set when this bank debit was matched to a payment in a PayPal export. */
+	paypal?: PaypalInfo
 }
 
 export type RuleField = "counterparty" | "description" | "iban" | "any"
@@ -54,6 +57,7 @@ export const db = new Dexie("year-wrap-up") as Dexie & {
 	categories: EntityTable<Category, "id">
 	accounts: EntityTable<Account, "iban">
 	balances: EntityTable<Balance, "account">
+	paypal: EntityTable<PaypalPayment, "id">
 }
 
 db.version(1).stores({
@@ -62,6 +66,10 @@ db.version(1).stores({
 	categories: "id",
 	accounts: "iban",
 	balances: "[account+date], account, date",
+})
+
+db.version(2).stores({
+	paypal: "id, date",
 })
 
 export const TRANSFER_CATEGORY = "internal-transfer"

@@ -37,8 +37,10 @@
 		const map = new Map<string, Group>()
 		for (const t of txs.value) {
 			if (t.category) continue
-			const key = t.counterparty.toLowerCase()
-			const g = map.get(key) ?? { key, name: t.counterparty, txs: [], total: 0 }
+			// PayPal debits are grouped by the merchant behind them, not by "PayPal".
+			const name = payee(t)
+			const key = name.toLowerCase()
+			const g = map.get(key) ?? { key, name, txs: [], total: 0 }
 			g.txs.push(t)
 			g.total += t.amount
 			map.set(key, g)

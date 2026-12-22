@@ -2,7 +2,7 @@ import type { Category, Transaction } from "./db"
 import { flow, UNCATEGORIZED } from "./stats"
 
 export interface SpendingFilter {
-	/** Matches counterparty or description, case-insensitive. */
+	/** Matches counterparty or description (PayPal merchant and item too), case-insensitive. */
 	name?: string
 	/** Category id, or UNCATEGORIZED for rows without one. */
 	category?: string
@@ -21,7 +21,10 @@ export interface DaySpending {
 
 export function matchesFilter(t: Transaction, f: SpendingFilter): boolean {
 	const name = f.name?.trim().toLowerCase()
-	if (name && !`${t.counterparty}\n${t.description}`.toLowerCase().includes(name)) return false
+	const haystack = [t.counterparty, t.description, t.paypal?.name, t.paypal?.itemTitle].join(
+		"\n",
+	)
+	if (name && !haystack.toLowerCase().includes(name)) return false
 	if (f.category) {
 		if (f.category === UNCATEGORIZED ? t.category : t.category !== f.category) return false
 	}

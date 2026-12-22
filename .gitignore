@@ -8,3 +8,4 @@ dist
 CAMT.053/
 *.xml
 wrap-up-backup-*.json
+import-data/

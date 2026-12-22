@@ -75,8 +75,12 @@
 							</div>
 						</td>
 						<td class="party">
-							<div class="name">{{ t.counterparty }}</div>
-							<div v-if="t.description" class="desc">{{ t.description }}</div>
+							<div class="name">{{ payee(t) }}</div>
+							<div v-if="t.paypal" class="desc">
+								via PayPal{{ t.paypal.itemTitle ? ` · ${t.paypal.itemTitle}` : ""
+								}}{{ t.paypal.currency !== "EUR" ? ` · ${foreign(t.paypal)}` : "" }}
+							</div>
+							<div v-else-if="t.description" class="desc">{{ t.description }}</div>
 						</td>
 						<td class="cat">
 							<CategorySelect
@@ -115,6 +119,7 @@
 
 <script setup lang="ts">
 	import type { Transaction } from "~/utils/db"
+	import type { PaypalInfo } from "~/utils/paypal"
 
 	const MONTHS = [
 		"Jan",
@@ -164,15 +169,27 @@
 				(!direction.value || (direction.value === "in" ? t.amount > 0 : t.amount < 0)) &&
 				(!needle ||
 					(cents !== null && Math.abs(t.amount) === cents) ||
-					[t.counterparty, t.description, t.counterpartyIban, ...t.tags, ...t.ruleTags].some(
-						(f) => f.toLowerCase().includes(needle),
-					)),
+					[
+						t.counterparty,
+						t.description,
+						t.counterpartyIban,
+						t.paypal?.name ?? "",
+						t.paypal?.itemTitle ?? "",
+						...t.tags,
+						...t.ruleTags,
+					].some((f) => f.toLowerCase().includes(needle))),
 		)
 	})
 	const shown = computed(() => filtered.value.slice(0, limit.value))
 	const total = computed(() => filtered.value.reduce((s, t) => s + t.amount, 0))
 
 	watch([q, year, month, category, direction, ruleFilter], () => (limit.value = 100))
+
+	/** Original PayPal amount, e.g. "US$ 10.00". */
+	const foreign = (p: PaypalInfo) =>
+		new Intl.NumberFormat("nl-NL", { style: "currency", currency: p.currency }).format(
+			Math.abs(p.amount) / 100,
+		)
 
 	function sourceLabel(t: Transaction) {
 		if (t.categorySource === "manual") return "set by hand"
